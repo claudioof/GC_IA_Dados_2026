@@ -1,0 +1,146 @@
+{
+  "name": "finder",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d0c766ae-d6ec-4931-bd5f-788108f30e47",
+              "leftValue": "={{ $json.title.toLowerCase() }}",
+              "rightValue": "=(estágio|estagiário|estagiaria|trainee|jovem aprendiz|aprendiz|junior|júnior|assistente|auxiliar|desenvolvedor|desenvolvimento|programador|programação|analista|dados|data analyst|business intelligence|bi\\b|python|sql|tecnologia|tecnologia da informação|ti\\b|suporte técnico|help desk|banco de dados|qa|tester|software|sistemas|infraestrutura|automação|inteligência artificial|machine learning)",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        96
+      ],
+      "id": "0369c42d-e590-4573-9c32-9a31660d35d4",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.link }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        272,
+        96
+      ],
+      "id": "5213639d-1113-4fbb-b05a-415d5d11bd17",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "fromEmail": "claudiofsantos05@gmail.com",
+        "toEmail": "claudiofsantos05@gmail.com",
+        "subject": "Novas Vagas",
+        "html": "=<h2>Nova oportunidade encontrada!</h2>\n\n<p><strong>Vaga:</strong> {{ $json.title }}</p>\n\n<p><strong>Descrição:</strong> {{ $json.contentSnippet }}</p>\n\n<p>\n  <a href=\"{{ $json.link }}\">Visualizar oportunidade</a>\n</p>\n\n<hr>\n\n<p>'-'</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        528,
+        96
+      ],
+      "id": "623240ef-3bba-4c19-826c-ddd4a048d613",
+      "name": "Send an Email",
+      "webhookId": "90840867-f7d4-483d-a172-a091c7133737",
+      "credentials": {
+        "smtp": {
+          "id": "McuJ0Tj6uGn34cF2",
+          "name": "SMTP account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {}
+          ]
+        },
+        "feedUrl": "https://expconnect.com.br/feed.xml"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        96
+      ],
+      "id": "b4a60d18-efa4-4cb2-94fc-4f398eb6ba01",
+      "name": "RSS Feed Trigger1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "d6228a6c-aada-4666-b3b2-aed7130b3443",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c4b67600add0dc4ac4ba8fec867340de1e7f0b6fd28ac63f05676b4cf3f51781"
+  },
+  "id": "EcHImw5FPhqKzPSQ",
+  "tags": []
+}
